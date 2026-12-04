@@ -2,9 +2,11 @@ package main
 
 import (
 	"log"
+	"net/http"
 
 	"booking-platform/internal/config"
 	"booking-platform/internal/database"
+	"booking-platform/internal/router"
 )
 
 func main() {
@@ -40,11 +42,12 @@ func main() {
 	}
 	log.Println("Database seeding completed successfully!")
 
-	// Initialize application components here
-	// repository := ...
-	// service := ...
-	// handler := ...
+	// Start HTTP server
+	r := router.New(db)
 
-	// Start HTTP server here
-	log.Println("Booking API started!")
+	log.Println("Server running on port 8080")
+
+	if err := http.ListenAndServe(":8080", r); err != nil {
+		log.Fatal(err)
+	}
 }
