@@ -3,6 +3,7 @@ package router
 import (
 	"net/http"
 
+	"booking-platform/internal/hold"
 	"booking-platform/internal/movie"
 	"booking-platform/internal/response"
 	"booking-platform/internal/show"
@@ -41,11 +42,17 @@ func New(db *gorm.DB) *chi.Mux {
 	showService := show.NewService(showRepo)
 	showHandler := show.NewHandler(showService)
 
+	// Initialize Hold dependencies
+	holdRepo := hold.NewRepository(db)
+	holdService := hold.NewService(holdRepo)
+	holdHandler := hold.NewHandler(holdService)
+
 	// Register API routes
 	r.Route("/api/v1", func(r chi.Router) {
 		theater.RegisterRoutes(r, theaterHandler)
 		movie.RegisterRoutes(r, movieHandler)
 		show.RegisterRoutes(r, showHandler)
+		hold.RegisterRoutes(r, holdHandler)
 	})
 
 	return r

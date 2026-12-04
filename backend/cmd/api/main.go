@@ -1,11 +1,16 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"booking-platform/internal/config"
 	"booking-platform/internal/database"
+	"booking-platform/internal/hold"
 	"booking-platform/internal/router"
 )
 
@@ -41,6 +46,17 @@ func main() {
 		log.Fatalf("Database seeding failed: %v", err)
 	}
 	log.Println("Database seeding completed successfully!")
+
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+	defer stop()
+
+	// Start seat hold expiration worker.
+	holdRepo := hold.NewRepository(db)
+	go hold.RunWorker(ctx, holdRepo)
 
 	// Start HTTP server
 	r := router.New(db)
