@@ -26,7 +26,13 @@ func main() {
 	if err := db.Raw("SELECT version()").Scan(&version).Error; err != nil {
 		log.Fatalf("query version: %v", err)
 	}
-	log.Printf("Connected to PostgreSQL: %s", version)
+	log.Printf("Connected to PostgreSQL")
+
+	// Create or update tables
+	if err := database.RunMigrations(db); err != nil {
+		log.Fatalf("migrate: %v", err)
+	}
+	log.Println("Database migration completed successfully!")
 
 	// Initialize application components here
 	// repository := ...
