@@ -5,6 +5,7 @@ import (
 
 	"booking-platform/internal/movie"
 	"booking-platform/internal/response"
+	"booking-platform/internal/show"
 	"booking-platform/internal/theater"
 
 	"github.com/go-chi/chi/v5"
@@ -35,10 +36,16 @@ func New(db *gorm.DB) *chi.Mux {
 	movieService := movie.NewService(movieRepo)
 	movieHandler := movie.NewHandler(movieService)
 
+	// Initialize Movie dependencies
+	showRepo := show.NewRepository(db)
+	showService := show.NewService(showRepo)
+	showHandler := show.NewHandler(showService)
+
 	// Register API routes
 	r.Route("/api/v1", func(r chi.Router) {
 		theater.RegisterRoutes(r, theaterHandler)
 		movie.RegisterRoutes(r, movieHandler)
+		show.RegisterRoutes(r, showHandler)
 	})
 
 	return r
