@@ -34,6 +34,12 @@ func main() {
 	}
 	log.Println("Database migration completed successfully!")
 
+	// Insert sample data (skipped when the database already has data)
+	if err := database.Seed(db); err != nil {
+		log.Fatalf("Database seeding failed: %v", err)
+	}
+	log.Println("Database seeding completed successfully!")
+
 	// Initialize application components here
 	// repository := ...
 	// service := ...
