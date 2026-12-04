@@ -12,7 +12,7 @@ type Movie struct {
 	Certificate     string     `gorm:"size:10;not null;default:''" json:"certificate"` // e.g. U, UA, A
 	PosterURL       string     `gorm:"size:500;not null;default:''" json:"poster_url"`
 	ReleaseDate     *time.Time `gorm:"type:date" json:"release_date"`
-	IsActive        bool       `gorm:"not null;default:true" json:"is_active"`
+	IsActive        bool       `gorm:"not null" json:"is_active"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
 }

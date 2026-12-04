@@ -10,7 +10,7 @@ type Theater struct {
 	Address   string    `gorm:"size:255;not null;default:''" json:"address"`
 	RowCount  int       `gorm:"not null;check:row_count > 0" json:"row_count"`
 	ColCount  int       `gorm:"not null;check:col_count > 0" json:"col_count"`
-	IsActive  bool      `gorm:"not null;default:true" json:"is_active"`
+	IsActive  bool      `gorm:"not null" json:"is_active"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 
