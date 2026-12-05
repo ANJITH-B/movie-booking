@@ -10,12 +10,13 @@ import (
 	"booking-platform/internal/show"
 	"booking-platform/internal/theater"
 
+	"booking-platform/internal/realtime"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"gorm.io/gorm"
 )
 
-func New(db *gorm.DB) *chi.Mux {
+func New(db *gorm.DB, hub *realtime.Hub) *chi.Mux {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
@@ -39,17 +40,17 @@ func New(db *gorm.DB) *chi.Mux {
 	movieHandler := movie.NewHandler(movieService)
 
 	//  Movie dependencies
-	showRepo := show.NewRepository(db)
+	showRepo := show.NewRepository(db, hub.Publish)
 	showService := show.NewService(showRepo)
 	showHandler := show.NewHandler(showService)
 
 	//  Hold dependencies
-	holdRepo := hold.NewRepository(db)
+	holdRepo := hold.NewRepository(db, hub.Publish)
 	holdService := hold.NewService(holdRepo)
 	holdHandler := hold.NewHandler(holdService)
 
 	//  Booking dependencies
-	bookingRepo := booking.NewRepository(db)
+	bookingRepo := booking.NewRepository(db, hub.Publish)
 	bookingService := booking.NewService(bookingRepo)
 	bookingHandler := booking.NewHandler(bookingService)
 
@@ -60,6 +61,8 @@ func New(db *gorm.DB) *chi.Mux {
 		show.RegisterRoutes(r, showHandler)
 		hold.RegisterRoutes(r, holdHandler)
 		booking.RegisterRoutes(r, bookingHandler)
+
+		hub.Register(r)
 	})
 
 	return r

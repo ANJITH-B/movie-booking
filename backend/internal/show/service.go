@@ -44,7 +44,7 @@ func (s *Service) Create(ctx context.Context, p CreateRequest) (models.Show, err
 	e = s.repo.Create(ctx, &row)
 	return row, e
 }
-func (s *Service) Update(ctx context.Context, id uint, p UpdateRequest) (models.Show, error) {
+func (s *Service) Update(ctx context.Context, id int64, p UpdateRequest) (models.Show, error) {
 	if p.ShowDate == nil && p.StartTime == nil && p.Status == nil {
 		return models.Show{}, bad("No fields to update")
 	}
@@ -60,8 +60,8 @@ func (s *Service) List(ctx context.Context, f Filters) (any, error) {
 	}
 	return map[string]any{"data": rows, "total": n, "page": f.Page, "limit": f.Limit, "total_pages": (n + int64(f.Limit) - 1) / int64(f.Limit)}, nil
 }
-func (s *Service) Get(ctx context.Context, id uint) (models.Show, error) { return s.repo.Get(ctx, id) }
-func (s *Service) Seats(ctx context.Context, id uint) (any, error) {
+func (s *Service) Get(ctx context.Context, id int64) (models.Show, error) { return s.repo.Get(ctx, id) }
+func (s *Service) Seats(ctx context.Context, id int64) (any, error) {
 	show, cells, rows, e := s.repo.Seats(ctx, id)
 	if e != nil {
 		return nil, e

@@ -11,6 +11,7 @@ import (
 	"booking-platform/internal/config"
 	"booking-platform/internal/database"
 	"booking-platform/internal/hold"
+	"booking-platform/internal/realtime"
 	"booking-platform/internal/router"
 )
 
@@ -47,6 +48,11 @@ func main() {
 	}
 	log.Println("Database seeding completed successfully!")
 
+	hub := realtime.New(
+		db,
+		"http://localhost:5173",
+	)
+	// Start the real-time notification service
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
 		os.Interrupt,
@@ -55,11 +61,12 @@ func main() {
 	defer stop()
 
 	// Start seat hold expiration worker.
-	holdRepo := hold.NewRepository(db)
+	holdRepo := hold.NewRepository(db, hub.Publish)
+
 	go hold.RunWorker(ctx, holdRepo)
 
 	// Start HTTP server
-	r := router.New(db)
+	r := router.New(db, hub)
 
 	log.Println("Server running on port 8080")
 

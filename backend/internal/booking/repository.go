@@ -11,9 +11,23 @@ import (
 	"time"
 )
 
-type Repository struct{ db *gorm.DB }
+type Repository struct {
+	db      *gorm.DB
+	publish func(int64, string)
+}
 
-func NewRepository(db *gorm.DB) *Repository { return &Repository{db} }
+func NewRepository(db *gorm.DB, publishers ...func(int64, string)) *Repository {
+	r := &Repository{db: db}
+	if len(publishers) > 0 {
+		r.publish = publishers[0]
+	}
+	return r
+}
+func (r *Repository) notify(id int64, kind string) {
+	if r.publish != nil {
+		r.publish(id, kind)
+	}
+}
 func load(tx *gorm.DB, id int64) (Result, error) {
 	var out Result
 	if e := tx.Table("bookings").Where("id=?", id).Take(&out).Error; e != nil {
@@ -149,6 +163,9 @@ func (r *Repository) Confirm(ctx context.Context, p ConfirmRequest) (Result, boo
 		out, e = load(tx, b.ID)
 		return e
 	})
+	if e == nil && created {
+		r.notify(out.Show.ID, "seats.updated")
+	}
 	return out, created, e
 }
 func (r *Repository) Lookup(ctx context.Context, p LookupRequest) (Result, error) {

@@ -11,9 +11,23 @@ import (
 	"time"
 )
 
-type Repository struct{ db *gorm.DB }
+type Repository struct {
+	db      *gorm.DB
+	publish func(int64, string)
+}
 
-func NewRepository(db *gorm.DB) *Repository { return &Repository{db} }
+func NewRepository(db *gorm.DB, publishers ...func(int64, string)) *Repository {
+	r := &Repository{db: db}
+	if len(publishers) > 0 {
+		r.publish = publishers[0]
+	}
+	return r
+}
+func (r *Repository) notify(id int64, kind string) {
+	if r.publish != nil {
+		r.publish(id, kind)
+	}
+}
 func lockShow(tx *gorm.DB, id int64) error {
 	var s models.Show
 	e := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&s, id).Error
@@ -102,6 +116,9 @@ func (r *Repository) Create(ctx context.Context, id int64, ids []uint) (Result, 
 		out, e = load(tx, key, now)
 		return e
 	})
+	if e == nil {
+		r.notify(out.ShowID, "seats.updated")
+	}
 	return out, e
 }
 func load(tx *gorm.DB, key string, now time.Time) (Result, error) {
@@ -156,6 +173,9 @@ func (r *Repository) Access(ctx context.Context, key string, release bool) (Resu
 		out, e = load(tx, key, now)
 		return e
 	})
+	if e == nil {
+		r.notify(out.ShowID, "seats.updated")
+	}
 	return out, e
 }
 func (r *Repository) Sweep(ctx context.Context) error {
@@ -176,6 +196,7 @@ func (r *Repository) Sweep(ctx context.Context) error {
 		}); e != nil {
 			return e
 		}
+		r.notify(id, "seats.updated")
 	}
 	return nil
 }

@@ -9,9 +9,23 @@ import (
 	"time"
 )
 
-type Repository struct{ db *gorm.DB }
+type Repository struct {
+	db      *gorm.DB
+	publish func(int64, string)
+}
 
-func NewRepository(db *gorm.DB) *Repository { return &Repository{db} }
+func NewRepository(db *gorm.DB, publishers ...func(int64, string)) *Repository {
+	r := &Repository{db: db}
+	if len(publishers) > 0 {
+		r.publish = publishers[0]
+	}
+	return r
+}
+func (r *Repository) notify(id int64, kind string) {
+	if r.publish != nil {
+		r.publish(id, kind)
+	}
+}
 
 const futureSQL = "(show_date + start_time) > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')"
 
@@ -44,7 +58,7 @@ func (r *Repository) List(ctx context.Context, f Filters) ([]models.Show, int64,
 	e := q.Preload("Movie").Preload("Theater").Order("show_date, start_time, id").Offset((f.Page - 1) * f.Limit).Limit(f.Limit).Find(&rows).Error
 	return rows, total, e
 }
-func get(db *gorm.DB, id uint, lock bool) (models.Show, error) {
+func get(db *gorm.DB, id int64, lock bool) (models.Show, error) {
 	var s models.Show
 	q := db
 	if lock {
@@ -56,7 +70,7 @@ func get(db *gorm.DB, id uint, lock bool) (models.Show, error) {
 	}
 	return s, e
 }
-func (r *Repository) Get(ctx context.Context, id uint) (models.Show, error) {
+func (r *Repository) Get(ctx context.Context, id int64) (models.Show, error) {
 	return get(r.db.WithContext(ctx).Preload("Movie").Preload("Theater"), id, false)
 }
 func theaterLock(tx *gorm.DB, id int64) (models.Theater, error) {
@@ -125,7 +139,7 @@ func (r *Repository) Create(ctx context.Context, s *models.Show) error {
 		return tx.CreateInBatches(&rows, 500).Error
 	})
 }
-func (r *Repository) Update(ctx context.Context, id uint, p UpdateRequest) (models.Show, error) {
+func (r *Repository) Update(ctx context.Context, id int64, p UpdateRequest) (models.Show, error) {
 	var out models.Show
 	e := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		old, e := get(tx, id, false)
@@ -189,9 +203,12 @@ func (r *Repository) Update(ctx context.Context, id uint, p UpdateRequest) (mode
 		out = s
 		return nil
 	})
+	if e == nil {
+		r.notify(id, "show.updated")
+	}
 	return out, e
 }
-func (r *Repository) Seats(ctx context.Context, id uint) (models.Show, []models.Seat, []models.ShowSeat, error) {
+func (r *Repository) Seats(ctx context.Context, id int64) (models.Show, []models.Seat, []models.ShowSeat, error) {
 	s, e := r.Get(ctx, id)
 	if e != nil {
 		return s, nil, nil, e

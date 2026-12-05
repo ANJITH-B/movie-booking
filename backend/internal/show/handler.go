@@ -25,13 +25,13 @@ func fail(w http.ResponseWriter, e error) {
 		response.Error(w, 500, "Internal server error")
 	}
 }
-func readID(w http.ResponseWriter, r *http.Request) (uint, bool) {
+func readID(w http.ResponseWriter, r *http.Request) (int64, bool) {
 	id, e := strconv.ParseUint(chi.URLParam(r, "id"), 10, 63)
-	if e != nil || id == 0 || uint64(uint(id)) != id {
+	if e != nil || id == 0 {
 		response.Error(w, 400, "Invalid show ID")
 		return 0, false
 	}
-	return uint(id), true
+	return int64(id), true
 }
 func decode(w http.ResponseWriter, r *http.Request, dst any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
