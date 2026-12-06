@@ -1,8 +1,256 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+:root {
+  color-scheme: light;
+
+  /* Primary & Accent */
+  --primary: #303942;
+  --primary-hover: #242c34;
+  --primary-active: #1c232a;
+  --primary-foreground: #ffffff;
+
+  --accent: #39c96b;
+  --accent-hover: #2db65c;
+  --accent-active: #25a451;
+  --accent-foreground: #1c232a;
+  --accent-subtle: #eaf9ef;
+
+  /* Backgrounds & Surfaces */
+  --background: #ffffff;
+  --background-app: #e7e7e7;
+
+  --surface: #ffffff;
+  --surface-secondary: #f7f8f9;
+  --surface-hover: #f3f5f6;
+  --surface-active: #edf0f2;
+  --surface-muted: #f0f2f4;
+
+  --overlay: rgb(28 35 42 / 40%);
+
+  /* Typography */
+  --text-primary: #303942;
+  --text-secondary: #626b74;
+  --text-muted: #6b737b;
+  --text-disabled: #b5bbc1;
+  --text-inverse: #ffffff;
+  --text-link: #2368a2;
+
+  /* Borders */
+  --border: #e5e7e9;
+  --border-strong: #d5d9dd;
+  --border-subtle: #eff1f3;
+  --border-focus: #303942;
+  --border-selected: #39c96b;
+  --border-dashed: #dce0e4;
+
+  /* Success */
+  --status-success: #35c76f;
+  --status-success-bg: #eaf9ef;
+  --status-success-text: #217a42;
+
+  /* Warning */
+  --status-warning: #edc84b;
+  --status-warning-bg: #fff8df;
+  --status-warning-text: #8c6b12;
+
+  /* Danger */
+  --status-danger: #eb5353;
+  --status-danger-bg: #fff0f0;
+  --status-danger-text: #b83232;
+
+  --status-danger-solid: #c43d3d;
+  --status-danger-hover: #ae3030;
+  --status-danger-active: #982828;
+  --status-danger-foreground: #ffffff;
+
+  /* Information */
+  --status-info: #4299e9;
+  --status-info-bg: #eaf4ff;
+  --status-info-text: #28679f;
+
+  /* Neutral */
+  --status-neutral: #929ba5;
+  --status-neutral-bg: #f0f2f4;
+  --status-neutral-text: #626b74;
+
+  /* Tags */
+  --tag-blue-bg: #eaf4ff;
+  --tag-blue-text: #28679f;
+
+  --tag-red-bg: #fff0f0;
+  --tag-red-text: #b83232;
+
+  --tag-green-bg: #eaf9ef;
+  --tag-green-text: #217a42;
+
+  --tag-yellow-bg: #fff8df;
+  --tag-yellow-text: #8c6b12;
+
+  /* Skeleton */
+  --skeleton: #e5e7e9;
+  --skeleton-highlight: #f3f5f6;
+  --skeleton-muted: #eff1f3;
+
+  --skeleton-pulse-duration: 1.8s;
+  --skeleton-shimmer-duration: 1.6s;
+  --skeleton-pulse-opacity: 0.5;
+
+  /* Border Radius */
+  --rounding-xs: 0.25rem;
+  --rounding-sm: 0.375rem;
+  --rounding-md: 0.625rem;
+  --rounding-lg: 0.875rem;
+  --rounding-xl: 1rem;
+  --rounding-full: 9999px;
+
+  /* Shadows */
+  --elevation-card: 0 1px 2px rgb(30 40 50 / 4%);
+  --elevation-popover: 0 8px 24px rgb(30 40 50 / 10%);
+
+  /* Control Dimensions */
+  --control-height-sm: 2rem;
+  --control-height-md: 2.5rem;
+  --control-height-lg: 3rem;
+
+  /* Motion */
+  --motion-fast: 100ms;
+  --motion-normal: 150ms;
+  --motion-slow: 250ms;
+
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Connect tokens to Tailwind utilities. */
+@theme inline {
+  /* Typography */
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  /* Primary & Accent */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-subtle: var(--accent-subtle);
+
+  /* Backgrounds & Surfaces */
+  --color-background: var(--background);
+  --color-app: var(--background-app);
+
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-surface-muted: var(--surface-muted);
+
+  --color-overlay: var(--overlay);
+
+  /* Typography Colors */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-inverse: var(--text-inverse);
+  --color-text-link: var(--text-link);
+
+  /* Borders */
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-focus: var(--border-focus);
+  --color-border-selected: var(--border-selected);
+  --color-border-dashed: var(--border-dashed);
+
+  /* Status */
+  --color-success: var(--status-success);
+  --color-success-bg: var(--status-success-bg);
+  --color-success-text: var(--status-success-text);
+
+  --color-warning: var(--status-warning);
+  --color-warning-bg: var(--status-warning-bg);
+  --color-warning-text: var(--status-warning-text);
+
+  --color-danger: var(--status-danger);
+  --color-danger-bg: var(--status-danger-bg);
+  --color-danger-text: var(--status-danger-text);
+
+  --color-danger-solid: var(--status-danger-solid);
+  --color-danger-hover: var(--status-danger-hover);
+  --color-danger-active: var(--status-danger-active);
+  --color-danger-foreground: var(--status-danger-foreground);
+
+  --color-info: var(--status-info);
+  --color-info-bg: var(--status-info-bg);
+  --color-info-text: var(--status-info-text);
+
+  --color-neutral: var(--status-neutral);
+  --color-neutral-bg: var(--status-neutral-bg);
+  --color-neutral-text: var(--status-neutral-text);
+
+  /* Tags */
+  --color-tag-blue-bg: var(--tag-blue-bg);
+  --color-tag-blue-text: var(--tag-blue-text);
+
+  --color-tag-red-bg: var(--tag-red-bg);
+  --color-tag-red-text: var(--tag-red-text);
+
+  --color-tag-green-bg: var(--tag-green-bg);
+  --color-tag-green-text: var(--tag-green-text);
+
+  --color-tag-yellow-bg: var(--tag-yellow-bg);
+  --color-tag-yellow-text: var(--tag-yellow-text);
+
+  /* Skeleton */
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-highlight: var(--skeleton-highlight);
+  --color-skeleton-muted: var(--skeleton-muted);
+
+  /* Border Radius */
+  --radius-xs: var(--rounding-xs);
+  --radius-sm: var(--rounding-sm);
+  --radius-md: var(--rounding-md);
+  --radius-lg: var(--rounding-lg);
+  --radius-xl: var(--rounding-xl);
+
+  --radius-card: var(--rounding-lg);
+  --radius-control: var(--rounding-md);
+
+  /* Shadows */
+  --shadow-card: var(--elevation-card);
+  --shadow-popover: var(--elevation-popover);
+
+  /* Control Dimensions */
+  --spacing-control-sm: var(--control-height-sm);
+  --spacing-control-md: var(--control-height-md);
+  --spacing-control-lg: var(--control-height-lg);
+
+  /* Motion */
+  --ease-standard: var(--motion-ease);
+
+  --animate-skeleton-pulse: skeleton-pulse var(--skeleton-pulse-duration)
+    ease-in-out infinite;
+
+  --animate-skeleton-shimmer: skeleton-shimmer var(--skeleton-shimmer-duration)
+    ease-in-out infinite;
+}
+
+@utility transition-interactive {
+  transition-property:
+    color, background-color, border-color, outline-color, fill, stroke, opacity,
+    box-shadow;
+
+  transition-duration: var(--motion-normal);
+  transition-timing-function: var(--motion-ease);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 html,
