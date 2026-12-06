@@ -21,3 +21,13 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# React Router
+/.react-router/
+/build/
+
+# Frontend build output
+frontend/build/
+frontend/dist/
+frontend/.react-router/
+frontend/.vite/
