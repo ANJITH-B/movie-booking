@@ -1,0 +1,1 @@
+export function EmptyState({title,description}:{title:string;description?:string}){return <section className="rounded-card border border-dashed border-border-dashed p-8 text-center"><h2 className="font-semibold">{title}</h2>{description && <p className="mt-2 text-sm text-text-secondary">{description}</p>}</section>;}
