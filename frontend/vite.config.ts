@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  envDir: "..",
   server: {
     port: 5173,
     strictPort: true,
