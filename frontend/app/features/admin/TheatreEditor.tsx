@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useState, useId, type FormEvent } from "react";
+import { Info, Lock } from "lucide-react";
 
 import { control, primary, type Theatre } from "./shared";
 import { Field, Modal } from "./ui";
@@ -15,13 +16,14 @@ export function TheatreEditor({
 }) {
   const [v, set] = useState(item);
   const [error, setError] = useState("");
+  const activeHintId = useId();
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!v.name.trim() || v.disabled.length >= v.rows * v.cols) {
       setError("Enter a name and leave at least one available seat.");
       return;
     }
-    save({ ...v, name: v.name.trim() });
+    save({ ...v, name: v.name.trim(), active: locked ? item.active : v.active });
   }
   return (
     <Modal title={item.id ? "Edit theatre" : "Add theatre"} onClose={close}>
@@ -63,9 +65,26 @@ export function TheatreEditor({
             </Field>
           ))}
         </div>
+        {locked && (
+          <div
+            id={activeHintId}
+            className="flex items-start gap-2 rounded-control bg-surface-secondary p-3 text-xs text-text-secondary"
+          >
+            <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-medium text-text-primary">
+                Layout and status are locked
+              </p>
+              <p>
+                This theatre has ongoing or upcoming shows. Changing the seat
+                layout and active status could cause scheduling conflicts.
+              </p>
+            </div>
+          </div>
+        )}
         <p className="text-sm text-text-secondary">
           {locked
-            ? "Layout locked because shows exist."
+            ? "Seat layout is locked because shows exist."
             : "Click cells to mark aisles or disabled seats."}
         </p>
         <div className="overflow-auto rounded-control border border-border p-3">
@@ -112,13 +131,22 @@ export function TheatreEditor({
         <p className="text-sm">
           {v.rows * v.cols - v.disabled.length} bookable seats
         </p>
-        <label>
+        <label
+          className={`flex items-center gap-2 text-sm ${locked ? "cursor-not-allowed opacity-50" : ""}`}
+          aria-describedby={locked ? activeHintId : undefined}
+        >
           <input
             type="checkbox"
-            checked={v.active}
-            onChange={(e) => set({ ...v, active: e.target.checked })}
-          />{" "}
+            disabled={locked}
+            checked={locked ? item.active : v.active}
+            onChange={(e) => {
+              if (!locked) set({ ...v, active: e.target.checked });
+            }}
+          />
           Active
+          {locked && (
+            <Lock size={13} className="text-text-muted" aria-hidden="true" />
+          )}
         </label>
         {error && <p role="alert">{error}</p>}
         <button className={primary}>Save theatre</button>
