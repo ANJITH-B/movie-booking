@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router";
+import { useSearchParams, useNavigate } from "react-router";
 import { useMovies } from "~/features/movie/hooks/use-movies";
 import {
   MovieFilters,
@@ -13,6 +13,7 @@ import { ErrorState } from "~/components/common/error-state";
 import { Pagination } from "~/components/common/pagination";
 
 export default function Home() {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const raw = Number(params.get("page") || 1);
   const page = Number.isSafeInteger(raw) && raw > 0 ? raw : 1;
@@ -72,7 +73,10 @@ export default function Home() {
             onRetry={() => void query.refetch()}
           />
         ) : query.data.data.length ? (
-          <MovieGrid movies={query.data.data} />
+          <MovieGrid
+              movies={query.data.data}
+              onSelect={(id) => navigate(`/movies/${id}/shows`)}
+            />
         ) : (
           <EmptyState
             title="No movies found"
