@@ -8,12 +8,23 @@ interface ShowSelectionProps {
   date: string;
   shows: Show[];
   fetching: boolean;
+  onBook: (show: Show, theaterShows: Show[]) => void;
 }
 
-export function ShowSelection({ date: _date, shows, fetching }: ShowSelectionProps) {
+export function ShowSelection({ date: _date, shows, fetching, onBook }: ShowSelectionProps) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const groups = groupShowsByTheater(shows);
-  const selected = groups.flatMap((g) => g.shows).find((s) => s.id === selectedId);
+  const allShows = groups.flatMap((g) => g.shows);
+  const selected = allShows.find((s) => s.id === selectedId);
+
+  function handleSelect(id: number) {
+    setSelectedId(id);
+    const show = allShows.find((s) => s.id === id);
+    if (show) {
+      const theaterShows = groups.find((g) => g.theater.id === show.theater_id)?.shows ?? [];
+      onBook(show, theaterShows);
+    }
+  }
 
   return (
     <section
@@ -30,7 +41,7 @@ export function ShowSelection({ date: _date, shows, fetching }: ShowSelectionPro
             <TheaterShowList
               groups={groups}
               selectedId={selected?.id ?? null}
-              onSelect={(id) => setSelectedId(id)}
+              onSelect={handleSelect}
               disabled={fetching}
             />
           </div>
