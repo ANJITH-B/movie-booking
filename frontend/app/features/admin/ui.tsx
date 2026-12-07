@@ -32,12 +32,14 @@ export function DataTable<T extends { id: number }>({
   search,
   onSearch,
   placeholder,
+  className = "",
 }: {
   rows: T[];
   columns: Column<T>[];
   search: string;
   onSearch: (s: string) => void;
   placeholder: string;
+  className?: string;
 }) {
   const [page, setPage] = useState(0),
     [size, setSize] = useState(10);
@@ -45,8 +47,8 @@ export function DataTable<T extends { id: number }>({
     current = Math.min(page, pages - 1);
   const visible = rows.slice(current * size, (current + 1) * size);
   return (
-    <section className="overflow-hidden rounded-card border border-border bg-surface">
-      <div className="flex items-center gap-2 border-b border-border p-3">
+    <section className={`flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-surface ${className}`}>
+      <div className="flex shrink-0 items-center gap-2 border-b border-border p-3">
         <Search size={16} />
         <input
           aria-label={placeholder}
@@ -59,7 +61,7 @@ export function DataTable<T extends { id: number }>({
           }}
         />
       </div>
-      <div className="overflow-x-auto">
+      <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full whitespace-nowrap text-left text-sm">
           <thead className="bg-surface-secondary text-xs text-text-secondary">
             <tr>
@@ -96,7 +98,7 @@ export function DataTable<T extends { id: number }>({
           </tbody>
         </table>
       </div>
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-3 text-xs text-text-secondary">
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border p-3 text-xs text-text-secondary">
         <span>
           Showing {rows.length ? current * size + 1 : 0}–
           {Math.min((current + 1) * size, rows.length)} of {rows.length}

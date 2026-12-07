@@ -143,3 +143,10 @@ export async function saveShow(s: Show) {
 export async function cancelShow(id: number) {
   return apiClient.patch(`/shows/${id}`, { status: "cancelled" });
 }
+
+export async function getShowBookedCount(id: number): Promise<number> {
+  const { data } = await apiClient.get<{ seats: { status: string }[] }>(
+    `/shows/${id}/seats`,
+  );
+  return data.seats.filter((s) => s.status === "booked").length;
+}

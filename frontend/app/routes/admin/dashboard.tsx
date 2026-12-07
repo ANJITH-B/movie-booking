@@ -18,6 +18,8 @@ import {
   secondary,
 } from "~/features/admin/shared";
 import { DataTable, Status, Modal, AdminFeedback } from "~/features/admin/ui";
+import { getShowDisplayStatus } from "~/features/admin/show.utils";
+import { useShowBookingGuard } from "~/features/admin/use-show-booking-guard";
 import { MovieEditor } from "~/features/admin/MovieEditor";
 import { TheatreEditor } from "~/features/admin/TheatreEditor";
 import { ShowEditor } from "~/features/admin/ShowEditor";
@@ -59,6 +61,7 @@ export default function AdminDashboard() {
     | null
   >(null);
   const [confirm, setConfirm] = useState<Show | null>(null);
+  const bookingGuard = useShowBookingGuard();
   const close = () => {
     if (!busy) {
       setEditor(null);
@@ -94,8 +97,8 @@ export default function AdminDashboard() {
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
     [shows, movies, theatres, period, search],
   );
-  const edit = (fn: () => void) => (
-    <button className={secondary} onClick={fn}>
+  const edit = (fn: () => void, disabled = false) => (
+    <button className={secondary} disabled={disabled} onClick={fn}>
       <Pencil size={14} /> Edit
     </button>
   );
@@ -143,14 +146,14 @@ export default function AdminDashboard() {
   }
   return (
     <AdminFeedback.Provider value={{ busy, error }}>
-      <div className="min-h-dvh bg-background text-text-primary md:grid md:grid-cols-[220px_1fr]">
+      <div className="h-dvh bg-background text-text-primary md:grid md:grid-cols-[260px_1fr]">
         <aside
-          className={`${nav ? "block" : "hidden"} border-r border-border bg-surface-secondary p-4 md:block`}
+          className={`${nav ? "block" : "hidden"} overflow-y-auto border-r border-border bg-surface-secondary p-4 md:block`}
         >
           <div className="mb-8 flex items-center gap-2 font-semibold">
-            <Film size={20} /> Cinema Admin
+            <Film size={20} /> MovieBook
           </div>
-          <p className="mb-2 text-xs text-text-muted">Management</p>
+          {/* <p className="my-2 mb-4 text-xs text-text-muted">Management</p> */}
           <nav className="grid gap-1">
             {tabs.map((t) => (
               <button
@@ -169,8 +172,8 @@ export default function AdminDashboard() {
             ))}
           </nav>
         </aside>
-        <main className="min-w-0">
-          <header className="flex items-center gap-3 border-b border-border px-5 py-3 text-xs text-text-secondary">
+        <main className="flex min-h-0 min-w-0 flex-col overflow-hidden">
+          <header className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3 text-xs text-text-secondary">
             <button
               className="md:hidden"
               aria-label="Toggle navigation"
@@ -181,45 +184,45 @@ export default function AdminDashboard() {
             Workspace / {title}
             <span className="ml-auto">Admin</span>
           </header>
-          <div className="grid gap-5 p-4 md:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 className="text-2xl font-semibold">{title}</h1>
-                <p className="mt-1 text-sm text-text-secondary">
-                  Manage your cinema operations.
-                </p>
+          <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-hidden p-4 md:p-6">
+            <div className="shrink-0 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 className="text-2xl font-semibold">{title}</h1>
+                  <p className="mt-1 text-sm text-text-secondary">
+                    Manage your cinema operations.
+                  </p>
+                </div>
+                <button
+                  className={primary}
+                  disabled={q.isPending || q.isError || busy}
+                  onClick={add}
+                >
+                  <Plus size={16} />
+                  {tab === "shows"
+                    ? "Schedule show"
+                    : tab === "theatres"
+                      ? "Add theatre"
+                      : "Add movie"}
+                </button>
               </div>
-              <button
-                className={primary}
-                disabled={q.isPending || q.isError || busy}
-                onClick={add}
-              >
-                <Plus size={16} />
-                {tab === "shows"
-                  ? "Schedule show"
-                  : tab === "theatres"
-                    ? "Add theatre"
-                    : "Add movie"}
-              </button>
+
+              {q.isPending && <p role="status">Loading records…</p>}
+              {q.isError && (
+                <p role="alert">
+                  Unable to load records.{" "}
+                  <button onClick={() => q.refetch()}>Retry</button>
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="text-danger-text">
+                  {error}
+                </p>
+              )}
             </div>
-            <p className="text-xs text-text-muted">
-              Live database · Changes persist
-            </p>
-            {q.isPending && <p role="status">Loading records…</p>}
-            {q.isError && (
-              <p role="alert">
-                Unable to load records.{" "}
-                <button onClick={() => q.refetch()}>Retry</button>
-              </p>
-            )}
-            {error && (
-              <p role="alert" className="text-danger-text">
-                {error}
-              </p>
-            )}
             {tab === "shows" && (
               <>
-                <div className="flex gap-2">
+                <div className="shrink-0 flex gap-2">
                   {["Today", "Week", "Month"].map((p) => (
                     <button
                       key={p}
@@ -232,6 +235,7 @@ export default function AdminDashboard() {
                   ))}
                 </div>
                 <DataTable
+                  className="flex-1 min-h-0"
                   key={`shows-${period}`}
                   rows={filteredShows}
                   search={search}
@@ -252,32 +256,66 @@ export default function AdminDashboard() {
                     { title: "Time", render: (s) => s.time },
                     {
                       title: "Status",
-                      render: (s) => (
-                        <Status
-                          active={s.status === "scheduled"}
-                          label={s.status}
-                        />
-                      ),
+                      render: (s) => {
+                        const duration = movies.find((m) => m.id === s.movieId)?.duration ?? 0;
+                        const displayStatus = getShowDisplayStatus(s, duration);
+                        return (
+                          <Status
+                            active={displayStatus === "scheduled" || displayStatus === "ongoing"}
+                            label={displayStatus}
+                          />
+                        );
+                      },
                     },
                     {
                       title: "Actions",
-                      render: (s) => (
-                        <div className="flex gap-2">
-                          {s.status === "scheduled" && (
-                            <>
-                              {edit(() =>
-                                setEditor({ kind: "shows", item: s }),
-                              )}
-                              <button
-                                className={secondary}
-                                onClick={() => setConfirm(s)}
-                              >
-                                Cancel show
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      ),
+                      render: (s) => {
+                        const duration = movies.find((m) => m.id === s.movieId)?.duration ?? 0;
+                        const displayStatus = getShowDisplayStatus(s, duration);
+                        const checking = bookingGuard.isChecking(s.id);
+                        const blocked = bookingGuard.isBlocked(s.id);
+                        return (
+                          <div className="flex flex-col gap-1.5">
+                            {displayStatus === "scheduled" && (
+                              <div className="flex gap-2">
+                                {edit(
+                                  () =>
+                                    void bookingGuard.guard(s.id, () =>
+                                      setEditor({ kind: "shows", item: s }),
+                                    ),
+                                  checking,
+                                )}
+                                <button
+                                  className={secondary}
+                                  disabled={checking}
+                                  onClick={() =>
+                                    void bookingGuard.guard(s.id, () =>
+                                      setConfirm(s),
+                                    )
+                                  }
+                                >
+                                  {checking ? "Checking…" : "Cancel show"}
+                                </button>
+                              </div>
+                            )}
+                            {blocked && (
+                              <p className="text-xs text-status-danger-text">
+                                {bookingGuard.blockedCount}{" "}
+                                {bookingGuard.blockedCount === 1
+                                  ? "booking"
+                                  : "bookings"}{" "}
+                                exist — edit and cancel are locked.{" "}
+                                <button
+                                  className="underline"
+                                  onClick={bookingGuard.dismiss}
+                                >
+                                  Dismiss
+                                </button>
+                              </p>
+                            )}
+                          </div>
+                        );
+                      },
                     },
                   ]}
                 />
@@ -285,6 +323,7 @@ export default function AdminDashboard() {
             )}
             {tab === "theatres" && (
               <DataTable
+                className="flex-1 min-h-0"
                 key="theatres"
                 rows={theatres.filter((t) => match(t.name + " " + t.address))}
                 search={search}
@@ -317,6 +356,7 @@ export default function AdminDashboard() {
             )}
             {tab === "movies" && (
               <DataTable
+                className="flex-1 min-h-0"
                 key="movies"
                 rows={movies.filter((m) => match(m.title + " " + m.language))}
                 search={search}
@@ -349,6 +389,7 @@ export default function AdminDashboard() {
         {editor?.kind === "movies" && (
           <MovieEditor
             item={editor.item}
+            shows={shows}
             close={close}
             save={(m) =>
               run(
