@@ -1,6 +1,14 @@
 import { useEffect, useState, useRef } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { Calendar, Check, CheckCircle, Clock, Copy, MapPin, Ticket } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  CheckCircle,
+  Clock,
+  Copy,
+  MapPin,
+  Ticket,
+} from "lucide-react";
 import { MovieMiniCard } from "~/features/movie/components/movie-mini-card";
 import { BookingOverlay } from "~/components/ui/booking-overlay";
 import { showKeys } from "~/features/show/show.keys";
@@ -190,7 +198,9 @@ export function BookingFlow({
             <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-success-bg">
               <CheckCircle className="size-8 text-success" />
             </div>
-            <h3 className="text-base font-semibold">Your booking is confirmed!</h3>
+            <h3 className="text-base font-semibold">
+              Your booking is confirmed!
+            </h3>
             <p className="mt-1 text-sm text-text-secondary">
               {booking.customer_name}, your seats are reserved.
             </p>
@@ -321,7 +331,10 @@ export function BookingFlow({
             {/* Alerts */}
             {alert}
             {retryPayload && (
-              <p role="alert" className="rounded-md border border-warning bg-warning-bg p-3 text-sm text-warning-text">
+              <p
+                role="alert"
+                className="rounded-md border border-warning bg-warning-bg p-3 text-sm text-warning-text"
+              >
                 Booking result is uncertain. Retry with the same details to
                 recover the confirmation safely.
               </p>
