@@ -15,9 +15,6 @@ export const movieApi = {
     filters: MovieFilters = {},
     signal?: AbortSignal,
   ): Promise<MovieListResponse> {
-    // TODO: remove temp delay
-    await new Promise((r) => setTimeout(r, 2000));
-
     const { data } = await apiClient.get<MovieListResponse>(BASE_PATH, {
       params: filters,
       signal,
