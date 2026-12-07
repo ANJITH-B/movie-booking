@@ -1,0 +1,9 @@
+.git
+.agents
+.env
+.env._
+.react-router
+build
+node_modules
+coverage
+_.log
