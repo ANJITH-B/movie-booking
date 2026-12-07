@@ -28,7 +28,7 @@ function Poster({
 
   return (
     <div
-      className={`relative aspect-3/4 overflow-hidden bg-surface-muted ${className}`}
+      className={`relative aspect-3/4 overflow-hidden bg-border-strong ${className}`}
     >
       {!src || failed ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-text-secondary">

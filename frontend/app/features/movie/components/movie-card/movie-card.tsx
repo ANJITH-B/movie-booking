@@ -12,7 +12,7 @@ export function MovieCard({
 
   return (
     <article
-      className={`group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border transition-transform duration-200 ${onSelect ? "cursor-pointer hover:scale-[1.02]" : ""}`}
+      className={`group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-strong transition-transform duration-200 ${onSelect ? "cursor-pointer hover:scale-[1.02]" : ""}`}
       onClick={() => onSelect?.(movie.id)}
     >
       <div className="overflow-hidden rounded-t-xl">
@@ -22,9 +22,7 @@ export function MovieCard({
         <h2 className="line-clamp-2 text-sm font-semibold leading-snug">
           {movie.title}
         </h2>
-        {meta && (
-          <p className="text-xs text-text-secondary">{meta}</p>
-        )}
+        {meta && <p className="text-xs text-text-secondary">{meta}</p>}
       </div>
     </article>
   );
